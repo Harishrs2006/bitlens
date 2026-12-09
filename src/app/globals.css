@@ -9,7 +9,7 @@
   --line-strong: #34343d;
   --text: #ececf0;
   --muted: #9a9aa6;
-  --faint: #6b6b76;
+  --faint: #858590; /* 5.3:1 on --bg, passes WCAG AA for small text */
   --accent: #f7931a; /* Bitcoin orange, used sparingly */
   --input: #8fb0ff; /* inputs: cool blue */
   --fee: #ff7a7a; /* miner fee: soft red */

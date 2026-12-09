@@ -65,7 +65,7 @@ export function FlowDiagram({ tx, analysis, selectedId, onSelect }: Props) {
         transition={{ duration: 0.25, delay: Math.min(k * 0.015, 0.3) }}
         role="button"
         tabIndex={0}
-        aria-label={item.ariaLabel}
+        aria-label={`${item.name}: ${title} ${item.amount}`}
         aria-pressed={selected}
         className="cursor-pointer outline-none [&:focus-visible>rect]:stroke-[3]"
         onClick={() => onSelect(item.id)}
@@ -90,11 +90,10 @@ export function FlowDiagram({ tx, analysis, selectedId, onSelect }: Props) {
           strokeOpacity={selected ? 1 : 0.55}
           strokeDasharray={item.value === null ? "4 3" : kind === "fee" ? "5 3" : undefined}
         />
-        <text x={b.x + 10} y={b.y + b.h / 2 - 4} fontSize={11} fill="var(--muted)" className="font-mono">
-          {title}
-        </text>
-        <text x={b.x + 10} y={b.y + b.h / 2 + 12} fontSize={12} fill="var(--text)" className="font-mono">
-          {item.amount}
+        <text aria-hidden="true" className="font-mono">
+          <tspan x={b.x + 10} y={b.y + b.h / 2 - 4} fontSize={11} fill="var(--muted)">{title}</tspan>
+          {" "}
+          <tspan x={b.x + 10} y={b.y + b.h / 2 + 12} fontSize={12} fill="var(--text)">{item.amount}</tspan>
         </text>
       </motion.g>
     );
@@ -113,9 +112,9 @@ export function FlowDiagram({ tx, analysis, selectedId, onSelect }: Props) {
           {outputs.some((o) => o.kind === "fee") && <span className="flex items-center gap-1.5"><i className="inline-block h-2 w-2 rounded-sm bg-fee" />Miner fee</span>}
         </div>
         <div className="flex items-center gap-1" role="group" aria-label="Zoom">
-          <button type="button" aria-label="Zoom out" disabled={zoom <= ZOOM_MIN} onClick={() => setZoom((z) => Math.max(ZOOM_MIN, z - ZOOM_STEP))} className="h-7 w-7 rounded border border-line text-muted hover:text-text disabled:opacity-40">&minus;</button>
-          <button type="button" aria-label="Reset zoom" onClick={() => setZoom(1)} className="h-7 min-w-12 rounded border border-line px-2 text-xs text-muted hover:text-text">{Math.round(zoom * 100)}%</button>
-          <button type="button" aria-label="Zoom in" disabled={zoom >= ZOOM_MAX} onClick={() => setZoom((z) => Math.min(ZOOM_MAX, z + ZOOM_STEP))} className="h-7 w-7 rounded border border-line text-muted hover:text-text disabled:opacity-40">+</button>
+          <button type="button" aria-label="Zoom out" disabled={zoom <= ZOOM_MIN} onClick={() => setZoom((z) => Math.max(ZOOM_MIN, z - ZOOM_STEP))} className="h-7 w-7 rounded border border-line text-muted hover:text-text disabled:opacity-40"><span aria-hidden="true">&minus;</span></button>
+          <button type="button" aria-label={`${Math.round(zoom * 100)}% zoom, reset to 100%`} onClick={() => setZoom(1)} className="h-7 min-w-12 rounded border border-line px-2 text-xs text-muted hover:text-text">{Math.round(zoom * 100)}%</button>
+          <button type="button" aria-label="Zoom in" disabled={zoom >= ZOOM_MAX} onClick={() => setZoom((z) => Math.min(ZOOM_MAX, z + ZOOM_STEP))} className="h-7 w-7 rounded border border-line text-muted hover:text-text disabled:opacity-40"><span aria-hidden="true">+</span></button>
         </div>
       </div>
 

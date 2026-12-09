@@ -20,7 +20,7 @@ export default function AdvancedPanel({ tx }: { tx: Tx }) {
   return (
     <div className="space-y-4">
       <Section title={`Inputs (${tx.inputs.length})`}>
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Inputs table">
           <table className="w-full min-w-[32rem] text-left text-xs">
             <thead className="text-faint"><tr><th className="py-1 pr-3">#</th><th className="pr-3">Outpoint</th><th className="pr-3">Address</th><th className="text-right">Value (sats)</th></tr></thead>
             <tbody className="font-mono">
@@ -39,7 +39,7 @@ export default function AdvancedPanel({ tx }: { tx: Tx }) {
       </Section>
 
       <Section title={`Outputs (${tx.outputs.length})`}>
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Outputs table">
           <table className="w-full min-w-[32rem] text-left text-xs">
             <thead className="text-faint"><tr><th className="py-1 pr-3">#</th><th className="pr-3">Type</th><th className="pr-3">Address</th><th className="text-right">Value (sats)</th></tr></thead>
             <tbody className="font-mono">

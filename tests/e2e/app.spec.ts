@@ -24,7 +24,7 @@ test("analyzes a real transaction end to end", async ({ page }) => {
   await expect(summary(page)).toContainText("50.00000000 BTC");
   await expect(summary(page)).toContainText("0 sats");
 
-  await page.getByRole("button", { name: /Output 1, 40.00000000 bitcoin/ }).click();
+  await page.getByRole("button", { name: /Output 1.*40.00000000 BTC/ }).click();
   await expect(page.getByRole("heading", { name: "Output #1" })).toBeVisible();
 
   await page.getByRole("tab", { name: "advanced" }).click();
@@ -79,7 +79,7 @@ test("selection and mode are shareable via the URL", async ({ page }) => {
   await page.goto(`/tx/${FIRST}?sel=out:1&mode=advanced`);
   await expect(page.getByRole("heading", { name: "Output #1" })).toBeVisible();
   await expect(page.getByRole("tab", { name: "advanced" })).toHaveAttribute("aria-selected", "true");
-  await page.getByRole("button", { name: /Output 0, 10.00000000 bitcoin/ }).click();
+  await page.getByRole("button", { name: /Output 0.*10.00000000 BTC/ }).click();
   await expect(page).toHaveURL(/sel=out(:|%3A)0/);
   // A bogus selection falls back safely instead of breaking the page.
   await page.goto(`/tx/${FIRST}?sel=out:99`);

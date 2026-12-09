@@ -75,10 +75,10 @@ describe("FlowDiagram rendering", () => {
   it("renders accessible nodes and reports selection by click and keyboard", () => {
     const onSelect = vi.fn();
     render(<FlowDiagram tx={FIRST} analysis={analyze(FIRST, null)} selectedId="tx" onSelect={onSelect} />);
-    const out1 = screen.getByRole("button", { name: "Output 1, 40.00000000 bitcoin" });
+    const out1 = screen.getByRole("button", { name: /^Output 1: .*40.00000000 BTC$/ });
     fireEvent.click(out1);
     expect(onSelect).toHaveBeenCalledWith("out:1");
-    fireEvent.keyDown(screen.getByRole("button", { name: "Input 0, 50.00000000 bitcoin" }), { key: "Enter" });
+    fireEvent.keyDown(screen.getByRole("button", { name: /^Input 0: .*50.00000000 BTC$/ }), { key: "Enter" });
     expect(onSelect).toHaveBeenCalledWith("in:0");
     expect(screen.getByRole("button", { name: /^Transaction f4184f/ })).toBeTruthy();
   });

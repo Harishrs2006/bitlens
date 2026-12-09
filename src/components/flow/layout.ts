@@ -12,7 +12,8 @@ export interface FlowItem {
   title: string;
   amount: string; // display string
   value: bigint | null; // null = unknown
-  ariaLabel: string;
+  /** Short spoken name, e.g. "Output 1". The accessible label is built as `name: title, amount` so it always contains the visible text. */
+  name: string;
 }
 
 /** Above this many nodes per side, the smallest remainder is grouped to keep the diagram readable. */
@@ -30,7 +31,7 @@ function group(kind: "in" | "out", rest: FlowItem[]): FlowItem {
     title: `+${rest.length} more ${noun}`,
     amount: known ? `${formatBtc(sum)} BTC` : "value unknown",
     value: known ? sum : null,
-    ariaLabel: `${rest.length} more ${noun}${known ? `, ${formatBtc(sum)} bitcoin in total` : ""}`,
+    name: "Grouped",
   };
 }
 
@@ -42,7 +43,7 @@ export function buildFlowItems(tx: Tx, a: Analysis): { inputs: FlowItem[]; outpu
     title: i.isCoinbase ? "Coinbase (new coins)" : label(i.prevout?.address ?? null, i.prevout?.scriptType ?? "unknown"),
     amount: i.prevout ? `${formatBtc(i.prevout.value)} BTC` : i.isCoinbase ? "newly created" : "value unknown",
     value: i.prevout ? i.prevout.value : null,
-    ariaLabel: `Input ${i.index}${i.prevout ? `, ${formatBtc(i.prevout.value)} bitcoin` : ", value unknown"}`,
+    name: `Input ${i.index}`,
   }));
   let outputs: FlowItem[] = tx.outputs.map((o) => ({
     id: `out:${o.index}`,
@@ -50,7 +51,7 @@ export function buildFlowItems(tx: Tx, a: Analysis): { inputs: FlowItem[]; outpu
     title: label(o.address, o.scriptType),
     amount: `${formatBtc(o.value)} BTC`,
     value: o.value,
-    ariaLabel: `Output ${o.index}, ${formatBtc(o.value)} bitcoin`,
+    name: `Output ${o.index}`,
   }));
 
   if (inputs.length > MAX_VISIBLE_PER_SIDE) inputs = [...inputs.slice(0, MAX_VISIBLE_PER_SIDE), group("in", inputs.slice(MAX_VISIBLE_PER_SIDE))];
@@ -58,7 +59,7 @@ export function buildFlowItems(tx: Tx, a: Analysis): { inputs: FlowItem[]; outpu
 
   const fee = a.totals.fee;
   if (fee !== null && fee > 0n)
-    outputs.push({ id: "fee", kind: "fee", title: "Miner fee", amount: `${formatBtc(fee)} BTC`, value: fee, ariaLabel: `Miner fee, ${formatBtc(fee)} bitcoin` });
+    outputs.push({ id: "fee", kind: "fee", title: "Miner fee", amount: `${formatBtc(fee)} BTC`, value: fee, name: "Fee" });
   return { inputs, outputs };
 }
 
