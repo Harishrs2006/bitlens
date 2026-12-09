@@ -1,5 +1,6 @@
 import { assessChange, CHANGE_CAVEAT } from "@/domain/change";
 import type { Tx } from "@/domain/types";
+import Link from "next/link";
 import { Section } from "@/components/ui/Field";
 
 const LABEL = { "possible-change": "Possible change", ambiguous: "Unclear", "no-evidence": "No sign of change" } as const;
@@ -24,7 +25,7 @@ export function ChangePanel({ tx, onSelect }: { tx: Tx; onSelect: (id: string) =
             ))}
           </ul>
         )}
-        <p className="text-xs text-faint">{CHANGE_CAVEAT}</p>
+        <p className="text-xs text-faint">{CHANGE_CAVEAT} <Link href="/learn#change" className="text-accent underline underline-offset-2">Learn more about change</Link>.</p>
       </div>
     </Section>
   );

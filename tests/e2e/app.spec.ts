@@ -58,7 +58,7 @@ test("large transaction groups inputs and stays usable", async ({ page }) => {
 });
 
 test("layout never overflows the page horizontally", async ({ page }) => {
-  for (const url of ["/", `/tx/${FIRST}`, `/tx/${PIZZA}`]) {
+  for (const url of ["/", "/learn", `/tx/${FIRST}`, `/tx/${PIZZA}`]) {
     await page.goto(url);
     await page.waitForLoadState("networkidle");
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
@@ -112,4 +112,24 @@ test("script types are explained in plain English", async ({ page }) => {
   await page.goto(`/tx/${FIRST}?sel=out:1`);
   await expect(page.getByText(/Pay to Public Key/).first()).toBeVisible();
   await expect(page.getByText("Data source").first()).toBeVisible();
+});
+
+test("learn page works and is linked from the header", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Learn" }).click();
+  await expect(page).toHaveURL("/learn");
+  await expect(page.getByRole("heading", { level: 1, name: /How a Bitcoin transaction works/ })).toBeVisible();
+});
+
+test("social preview cards render as PNG for the site and for a transaction", async ({ request }) => {
+  for (const url of ["/opengraph-image", `/tx/${FIRST}/opengraph-image`, `/tx/${MISSING}/opengraph-image`]) {
+    const r = await request.get(url);
+    expect(r.status(), url).toBe(200);
+    expect(r.headers()["content-type"], url).toContain("image/png");
+  }
+});
+
+test("pages declare Open Graph metadata", async ({ page }) => {
+  await page.goto(`/tx/${FIRST}`);
+  await expect(page.locator('meta[property="og:image"]')).toHaveCount(1);
 });

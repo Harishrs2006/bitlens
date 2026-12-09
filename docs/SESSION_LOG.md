@@ -1,12 +1,13 @@
 # BitLens session log
 
 ## CURRENT STATE
-Full app built and verified locally: landing page, search, tx analysis page with flow diagram, fee/confirmation/change panels, beginner + advanced modes, live status, security headers. 47 unit/component tests + 16 Playwright e2e tests (desktop + mobile) pass; lint, typecheck, production build clean. Repo: github.com/Harishrs2006/bitlens (main).
+Live at https://bitlens-sthiva.vercel.app. Tier 1 and Tier 2 done: axe a11y clean on all pages, WS reconnection tests, CI, SSR streaming, hydration fix, raw hex + integrity check, script labels, provider failover, OG cards, Learn page. 67 unit + 43 e2e tests pass.
 
 ## NEXT STEPS
-1. DONE: deployed and public at https://bitlens-sthiva.vercel.app (verified live: real tx data, WebSocket "Live", CSP clean, deep links). Remaining ideas: Bitcoin Core RPC adapter, physical-phone check, custom domain.
-2. Manual polish pass in a real browser (touch interactions, dark-mode contrast audit).
-3. Optional: Bitcoin Core RPC adapter. (Deep links via ?sel=&mode= done.)
+1. Custom domain (fixes noindex/SEO score). Needs user decision (cost).
+2. Durable rate limiting (Upstash). Needs user account.
+3. Physical phone check.
+4. Optional: Bitcoin Core RPC adapter, witness stripping to verify SegWit TXIDs in-browser.
 
 ## LOG
 - 2026-12-09 (IST): scaffold + domain + provider + API (milestone 1), pushed.
@@ -15,3 +16,4 @@ Full app built and verified locally: landing page, search, tx analysis page with
 - 2026-12-09: shareable deep links (?sel=out:1&mode=advanced), 18 e2e pass. Vercel deploy Ready but behind Vercel Authentication; turning it off was blocked by auto-mode, awaiting user decision.
 - 2026-12-09: user approved; Vercel Authentication turned off for bitlens only. Live verification passed.
 - 2026-12-09: a11y (axe) clean, WS reconnection tests, CI, SSR streaming of tx page, bfcache fix, stress test.
+- 2026-12-09: Tier 1+2 shipped (see decisions 9-13).

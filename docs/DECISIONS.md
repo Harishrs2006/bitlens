@@ -8,3 +8,8 @@
 6. **Pure domain layer** (`src/domain`) has no I/O and is unit-tested against real public transactions saved as fixtures in `tests/fixtures`.
 7. **Dev deps:** `@types/node` pinned to 24 to satisfy vitest 5 peer range (matches Node 24).
 8. **Next.js 16:** route `params` is a Promise; docs in `node_modules/next/dist/docs` are authoritative (see AGENTS.md).
+9. **Failover.** `FailoverProvider` tries mempool.space then Blockstream (same Esplora format). NOT_FOUND also falls through, since providers can disagree about new or evicted transactions. `Tx.source` is shown in the UI.
+10. **SSR streaming.** The tx page fetches on the server inside Suspense and passes the result to the client, avoiding a client-side fetch waterfall. The API route and SSR share `txService`.
+11. **No locale-dependent rendering.** Times are formatted in UTC to avoid server/client hydration mismatches (caught by an e2e console-error guard).
+12. **Raw hex integrity.** Verified in the browser with WebCrypto; skipped (and stated) for SegWit serialization.
+13. **Known limits:** Vercel adds noindex on the non-custom domain (SEO score); open WebSocket can still block bfcache; rate limiting is per instance.

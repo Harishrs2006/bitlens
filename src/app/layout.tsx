@@ -7,7 +7,11 @@ import "./globals.css";
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
+// Absolute base for social-card URLs. Vercel provides the production host at build time.
+const siteUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: { default: "BitLens: See inside every Bitcoin transaction", template: "%s | BitLens" },
   description: "Paste a Bitcoin transaction ID and see where the coins came from, where they went, and what the miner was paid. Real blockchain data, explained simply.",
 };

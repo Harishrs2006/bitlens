@@ -9,14 +9,17 @@ export function Header() {
           <LogoMark />
           <span>BitLens</span>
         </Link>
+        <nav aria-label="Main" className="flex items-center gap-5 text-sm">
+        <Link href="/learn" className="text-muted transition-colors hover:text-text">Learn</Link>
         <a
           href="https://github.com/Harishrs2006/bitlens"
-          className="text-sm text-muted transition-colors hover:text-text"
+          className="text-muted transition-colors hover:text-text"
           target="_blank"
           rel="noopener noreferrer"
         >
           Source on GitHub
         </a>
+        </nav>
       </div>
     </header>
   );

@@ -6,6 +6,7 @@ const PIZZA = "a1075db55d416d3ca199f55b6084e2115b9345e16c5cf302fc80e9d5fbf5d48d"
 
 for (const [name, url] of [
   ["landing", "/"],
+  ["learn", "/learn"],
   ["transaction", `/tx/${FIRST}`],
   ["transaction (advanced, selected)", `/tx/${FIRST}?sel=out:1&mode=advanced`],
   ["large transaction", `/tx/${PIZZA}`],
