@@ -7,6 +7,7 @@ import { bigintReplacer } from "@/lib/revive";
 import { shortHash } from "@/lib/format";
 import { CopyButton } from "@/components/ui/CopyButton";
 import { Section } from "@/components/ui/Field";
+import { RawHexPanel } from "./RawHexPanel";
 
 const PAGE = 50;
 
@@ -56,6 +57,8 @@ export default function AdvancedPanel({ tx }: { tx: Tx }) {
         </div>
         {nOut < tx.outputs.length && <button type="button" className="mt-3 text-xs text-accent hover:underline" onClick={() => setNOut((n) => n + PAGE)}>Show more ({tx.outputs.length - nOut} left)</button>}
       </Section>
+
+      <RawHexPanel txid={tx.txid} />
 
       <Section title="Transaction JSON">
         {!showJson ? (

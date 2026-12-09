@@ -33,3 +33,40 @@ describe("MempoolSpaceProvider error handling", () => {
     expect((await code(mk(f).getTipHeight())).code).toBe("BAD_RESPONSE");
   });
 });
+
+import { FailoverProvider } from "@/providers/failover";
+import { BlockstreamProvider } from "@/providers/mempool/client";
+import { readFileSync } from "node:fs";
+
+const FIRST = "f4184fc596403b9d638783cf57adfe4c75c605f6356fbc91338530e9831e9e16";
+const fixture = readFileSync(`tests/fixtures/${FIRST}.json`, "utf8");
+
+describe("FailoverProvider", () => {
+  const dead = (async () => { throw new TypeError("down"); }) as typeof fetch;
+  const live = (async () => new Response(fixture, { headers: { "content-type": "application/json" } })) as typeof fetch;
+
+  it("uses the primary when it works and reports its name as the source", async () => {
+    const f = new FailoverProvider([new MempoolSpaceProvider("https://a.test", live), new BlockstreamProvider("https://b.test", dead)]);
+    expect((await f.getTransaction(FIRST)).source).toBe("mempool.space");
+  });
+  it("falls back to the second provider when the first is down, and says so", async () => {
+    const f = new FailoverProvider([new MempoolSpaceProvider("https://a.test", dead), new BlockstreamProvider("https://b.test", live)]);
+    expect((await f.getTransaction(FIRST)).source).toBe("blockstream.info");
+  });
+  it("tries the fallback on NOT_FOUND too, and reports the first error if all fail", async () => {
+    const nf = (async () => new Response("", { status: 404 })) as typeof fetch;
+    const f = new FailoverProvider([new MempoolSpaceProvider("https://a.test", nf), new BlockstreamProvider("https://b.test", dead)]);
+    expect((await code(f.getTransaction(FIRST))).code).toBe("NOT_FOUND");
+  });
+});
+
+describe("raw hex and fee-estimate parsing", () => {
+  it("rejects invalid raw hex from a provider", async () => {
+    const f = (async () => new Response("not hex!")) as typeof fetch;
+    expect((await code(mk(f).getRawHex(T))).code).toBe("BAD_RESPONSE");
+  });
+  it("maps Blockstream fee estimates to the shared shape", async () => {
+    const f = (async () => Response.json({ "1": 12.4, "3": 8, "6": 5.2, "144": 0.4 })) as typeof fetch;
+    expect(await new BlockstreamProvider("https://b.test", f).getRecommendedFees()).toEqual({ fastest: 12, halfHour: 8, hour: 5, economy: 1 });
+  });
+});

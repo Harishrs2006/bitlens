@@ -1,20 +1,26 @@
-import { ProviderError } from "@/lib/errors";
 import { z } from "zod";
-import type { BlockchainProvider } from "../types";
+import { ProviderError } from "@/lib/errors";
+import type { BlockchainProvider, FeeEstimates } from "../types";
 import { MempoolTxSchema } from "./schema";
 import { normalizeMempoolTx } from "./normalize";
 
-/** Only this host is ever contacted. Override via MEMPOOL_API_BASE (server env), never user input. */
-const DEFAULT_BASE = "https://mempool.space/api";
 const REQUEST_TIMEOUT_MS = 8_000;
+const MAX_HEX_CHARS = 2_000_000; // consensus limit is 4 MB of weight; refuse anything absurd
 
+const MempoolFeesSchema = z.object({ fastestFee: z.number(), halfHourFee: z.number(), hourFee: z.number(), economyFee: z.number() });
+
+/**
+ * Both mempool.space and Blockstream expose the same Esplora-style REST API for transactions,
+ * so they share this implementation. Only the host (fixed by server config, never by user input) differs.
+ */
 export class MempoolSpaceProvider implements BlockchainProvider {
   constructor(
-    private base: string = process.env.MEMPOOL_API_BASE ?? DEFAULT_BASE,
-    private fetchImpl: typeof fetch = fetch,
+    protected base: string = process.env.MEMPOOL_API_BASE ?? "https://mempool.space/api",
+    protected fetchImpl: typeof fetch = fetch,
+    readonly name: string = "mempool.space",
   ) {}
 
-  private async get(path: string): Promise<Response> {
+  protected async get(path: string): Promise<Response> {
     let res: Response;
     try {
       res = await this.fetchImpl(`${this.base}${path}`, {
@@ -36,7 +42,7 @@ export class MempoolSpaceProvider implements BlockchainProvider {
     const res = await this.get(`/tx/${txid}`);
     const parsed = MempoolTxSchema.safeParse(await res.json().catch(() => null));
     if (!parsed.success) throw new ProviderError("BAD_RESPONSE", "Provider returned unexpected data.");
-    return normalizeMempoolTx(parsed.data);
+    return normalizeMempoolTx(parsed.data, this.name);
   }
 
   async getTipHeight() {
@@ -46,17 +52,36 @@ export class MempoolSpaceProvider implements BlockchainProvider {
     return n;
   }
 
-  async getRecommendedFees() {
+  async getRecommendedFees(): Promise<FeeEstimates> {
     const res = await this.get("/v1/fees/recommended");
-    const p = FeesSchema.safeParse(await res.json().catch(() => null));
+    const p = MempoolFeesSchema.safeParse(await res.json().catch(() => null));
     if (!p.success) throw new ProviderError("BAD_RESPONSE", "Provider returned unexpected fee data.");
     return { fastest: p.data.fastestFee, halfHour: p.data.halfHourFee, hour: p.data.hourFee, economy: p.data.economyFee };
   }
+
+  async getRawHex(txid: string) {
+    const hex = (await (await this.get(`/tx/${txid}/hex`)).text()).trim().toLowerCase();
+    if (hex.length === 0 || hex.length > MAX_HEX_CHARS || hex.length % 2 !== 0 || !/^[0-9a-f]+$/.test(hex))
+      throw new ProviderError("BAD_RESPONSE", "Provider returned invalid transaction data.");
+    return hex;
+  }
 }
 
-const FeesSchema = z.object({
-  fastestFee: z.number(),
-  halfHourFee: z.number(),
-  hourFee: z.number(),
-  economyFee: z.number(),
-});
+const EsploraFeesSchema = z.record(z.string(), z.number());
+
+/** Blockstream's Esplora API: same transaction format, different fee-estimate format. */
+export class BlockstreamProvider extends MempoolSpaceProvider {
+  constructor(base: string = "https://blockstream.info/api", fetchImpl: typeof fetch = fetch) {
+    super(base, fetchImpl, "blockstream.info");
+  }
+  async getRecommendedFees(): Promise<FeeEstimates> {
+    const res = await this.get("/fee-estimates");
+    const p = EsploraFeesSchema.safeParse(await res.json().catch(() => null));
+    const at = (t: string) => p.success ? p.data[t] : undefined;
+    const r = { fastest: at("1"), halfHour: at("3"), hour: at("6"), economy: at("144") };
+    if (r.fastest === undefined || r.halfHour === undefined || r.hour === undefined || r.economy === undefined)
+      throw new ProviderError("BAD_RESPONSE", "Provider returned unexpected fee data.");
+    const round = (n: number) => Math.max(1, Math.round(n));
+    return { fastest: round(r.fastest), halfHour: round(r.halfHour), hour: round(r.hour), economy: round(r.economy) };
+  }
+}

@@ -12,6 +12,11 @@ http
     };
     if (url.pathname === "/blocks/tip/height") return send(200, String(TIP), "text/plain");
     if (url.pathname === "/v1/fees/recommended") return send(200, { fastestFee: 9, halfHourFee: 7, hourFee: 5, economyFee: 2 });
+    const hx = url.pathname.match(/^\/tx\/([0-9a-f]{64})\/hex$/);
+    if (hx) {
+      const f = `tests/fixtures/${hx[1]}.hex`;
+      return existsSync(f) ? send(200, readFileSync(f, "utf8"), "text/plain") : send(404, "not found", "text/plain");
+    }
     const m = url.pathname.match(/^\/tx\/([0-9a-f]{64})$/);
     if (m) {
       const f = `tests/fixtures/${m[1]}.json`;

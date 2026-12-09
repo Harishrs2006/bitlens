@@ -3,10 +3,11 @@ import { vsizeFromWeight } from "@/domain/fees";
 import type { Tx } from "@/domain/types";
 import type { MempoolTx } from "./schema";
 
-export function normalizeMempoolTx(raw: MempoolTx): Tx {
+export function normalizeMempoolTx(raw: MempoolTx, source = "mempool.space"): Tx {
   const { status } = raw;
   return {
     txid: raw.txid,
+    source,
     version: raw.version,
     locktime: raw.locktime,
     size: raw.size,

@@ -8,6 +8,7 @@ import type { Tx } from "@/domain/types";
 import { shortHash } from "@/lib/format";
 import { Field } from "@/components/ui/Field";
 import { CopyButton } from "@/components/ui/CopyButton";
+import { decodeOpReturn, scriptInfo } from "@/domain/script";
 
 export type Mode = "beginner" | "advanced";
 
@@ -103,7 +104,7 @@ export function SelectionPanel({ tx, analysis, selectedId, mode }: Props) {
             {i.prevTxid && <Field label="Previous TXID" mono>{i.prevTxid} <Link className="text-accent hover:underline" href={`/tx/${i.prevTxid}`}>open</Link></Field>}
             {i.prevVout !== null && <Field label="Output index">{i.prevVout}</Field>}
             <Field label="Value">{i.prevout ? amount(i.prevout.value) : "Unknown (not provided)"}</Field>
-            {i.prevout && <Field label="Script type">{i.prevout.scriptType}</Field>}
+            {i.prevout && <Field label="Script type">{i.prevout.scriptType} ({scriptInfo(i.prevout.scriptType).label})</Field>}
             {i.prevout?.address && <Field label="Address" mono>{i.prevout.address}</Field>}
             {i.prevout && <Field label="ScriptPubKey" mono>{i.prevout.scriptAsm || i.prevout.scriptPubKey}</Field>}
             <Field label="Sequence" mono>0x{i.sequence.toString(16).padStart(8, "0")}</Field>
@@ -122,6 +123,7 @@ export function SelectionPanel({ tx, analysis, selectedId, mode }: Props) {
     const o = tx.outputs[Number(idx)];
     if (!o) return null;
     const a = change.outputs.find((c) => c.index === o.index);
+    const opReturn = o.scriptType === "op_return" ? decodeOpReturn(o.scriptPubKey) : null;
     return (
       <div>
         <Heading kind="out">Output #{o.index}</Heading>
@@ -131,6 +133,10 @@ export function SelectionPanel({ tx, analysis, selectedId, mode }: Props) {
               <p>This output carries data instead of coins. It is an OP_RETURN output and can never be spent.</p>
             ) : (
               <p>This output sends <b className="text-text">{formatBtc(o.value)} BTC</b> to {o.address ? <>address <span className="font-mono text-xs text-text">{o.address}</span></> : <>a script of type {o.scriptType} that has no standard address</>}.</p>
+            )}
+            <p className="text-xs"><b className="text-text">{scriptInfo(o.scriptType).label}.</b> {scriptInfo(o.scriptType).description}</p>
+            {opReturn && (
+              <p className="text-xs">Embedded data (shown as plain text, never executed): {opReturn.text !== null ? <span className="font-mono text-text">{opReturn.text}</span> : <span className="font-mono text-text break-all">0x{opReturn.hex}</span>}</p>
             )}
             {change.applicable && a && (
               <p className="rounded border border-line bg-surface-2 p-3 text-xs">
@@ -144,8 +150,9 @@ export function SelectionPanel({ tx, analysis, selectedId, mode }: Props) {
         ) : (
           <dl>
             <Field label="Value">{amount(o.value)}</Field>
-            <Field label="Script type">{o.scriptType}</Field>
+            <Field label="Script type">{o.scriptType} ({scriptInfo(o.scriptType).label})</Field>
             {o.address && <Field label="Address" mono>{o.address}</Field>}
+            {opReturn && <Field label="OP_RETURN data" mono>{opReturn.text ?? `0x${opReturn.hex}`}</Field>}
             <Field label="ScriptPubKey" mono>{o.scriptAsm || o.scriptPubKey}</Field>
             <Field label="Raw script" mono>{o.scriptPubKey} <CopyButton text={o.scriptPubKey} /></Field>
             {a && <Field label="Change heuristic">{a.verdict}{a.evidence.length ? `: ${a.evidence.join(" ")}` : ""}</Field>}

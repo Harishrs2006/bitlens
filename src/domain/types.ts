@@ -37,6 +37,8 @@ export type TxStatus =
 
 export interface Tx {
   txid: string;
+  /** Which data provider supplied this transaction, e.g. "mempool.space". Shown in the UI. */
+  source: string;
   version: number;
   locktime: number;
   size: number;

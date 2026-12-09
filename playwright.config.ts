@@ -13,6 +13,6 @@ export default defineConfig({
   webServer: [
     { command: "node tests/e2e/mock-mempool.mjs", port: 3199, reuseExistingServer: true },
     // Requires `npm run build` first. The app talks to the mock provider, never the live network.
-    { command: "npx next start -p 3101", port: 3101, env: { MEMPOOL_API_BASE: "http://localhost:3199", RATE_LIMIT_PER_MINUTE: "100000" }, reuseExistingServer: false },
+    { command: "npx next start -p 3101", port: 3101, env: { MEMPOOL_API_BASE: "http://localhost:3199", RATE_LIMIT_PER_MINUTE: "100000", FALLBACK_API_BASE: "" }, reuseExistingServer: false },
   ],
 });

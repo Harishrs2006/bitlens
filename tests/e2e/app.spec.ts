@@ -97,3 +97,19 @@ test("no console errors or hydration mismatches on any main page", async ({ page
   // WebSocket to the real mempool.space may be blocked in CI; that is not an app error.
   expect(problems.filter((p) => !/WebSocket|mempool\.space|net::ERR/.test(p))).toEqual([]);
 });
+
+test("raw hex loads and is verified against the TXID in the browser", async ({ page }) => {
+  await page.goto(`/tx/${FIRST}?mode=advanced`);
+  const btn = page.getByRole("button", { name: "Load raw hex" });
+  await expect(async () => {
+    await btn.click();
+    await expect(page.getByText(/Integrity check passed/)).toBeVisible({ timeout: 2000 });
+  }).toPass({ timeout: 10_000 });
+  await expect(page.locator("pre").first()).toContainText("0100000001");
+});
+
+test("script types are explained in plain English", async ({ page }) => {
+  await page.goto(`/tx/${FIRST}?sel=out:1`);
+  await expect(page.getByText(/Pay to Public Key/).first()).toBeVisible();
+  await expect(page.getByText("Data source").first()).toBeVisible();
+});

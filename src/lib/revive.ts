@@ -22,6 +22,7 @@ const status = z.discriminatedUnion("state", [
 const ResponseSchema = z.object({
   tx: z.object({
     txid: z.string(),
+    source: z.string(),
     version: z.number(),
     locktime: z.number(),
     size: z.number(),
