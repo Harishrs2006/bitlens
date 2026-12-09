@@ -1,36 +1,37 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# BitLens
 
-## Getting Started
+**See inside every Bitcoin transaction.**
 
-First, run the development server:
+Paste a Bitcoin transaction ID and BitLens fetches the real transaction, then shows where the coins came from, where they went and what the miner was paid, as an interactive diagram with plain-English and developer views.
 
+## Features
+- Interactive input to transaction to output flow diagram (SVG, proportional bands, keyboard accessible, zoom and pan, vertical layout on phones, grouping for huge transactions)
+- Exact accounting in integer satoshis (`bigint`), never floats
+- Fee analysis (sat, BTC, sat/vB, vsize, weight) with current network estimates
+- Live confirmation tracking (WebSocket, with backoff and a capped polling fallback)
+- Qualified change detection: only ever "possible change", always with evidence and a caveat
+- Beginner and Advanced modes (scripts, witness, sequence, outpoints, JSON with copy)
+- Honest about unknowns: missing input values and coinbase fees are shown as unavailable, never as zero
+
+## Run it
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev          # http://localhost:3000
+npm test             # unit + component tests
+npm run build && npm run test:e2e   # Playwright (uses a local mock provider, no network)
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Architecture
+```
+Browser -> /api/tx/[txid] (validate, rate limit, timeout) -> BlockchainProvider -> mempool.space
+```
+- `src/domain`: pure, tested logic (TXID, sats, fees, totals, change heuristics, explanations)
+- `src/providers`: `BlockchainProvider` interface and the mempool.space adapter (Zod-validated)
+- `src/components`: diagram layout engine (`flow/layout.ts`, pure and tested) and UI
+- Decisions are recorded in `docs/DECISIONS.md`
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Security
+Server-side proxy with a fixed provider host, request timeouts, input validation, in-memory rate limiting (best effort per instance), a strict CSP and other security headers, no HTML rendering of chain data, no analytics, and no private keys or wallet access.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Limits
+Change detection is heuristic. Address ownership cannot be known. Data accuracy depends on mempool.space.

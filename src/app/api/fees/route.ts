@@ -1,0 +1,12 @@
+import { HTTP_STATUS, ProviderError } from "@/lib/errors";
+import { allowRequest, provider } from "@/lib/provider";
+
+export async function GET(req: Request) {
+  if (!allowRequest(req)) return Response.json({ error: "RATE_LIMITED", message: "Too many requests." }, { status: 429 });
+  try {
+    return Response.json(await provider.getRecommendedFees(), { headers: { "cache-control": "public, s-maxage=30" } });
+  } catch (e) {
+    if (e instanceof ProviderError) return Response.json({ error: e.code, message: e.message }, { status: HTTP_STATUS[e.code] });
+    return Response.json({ error: "INTERNAL", message: "Unexpected error." }, { status: 500 });
+  }
+}

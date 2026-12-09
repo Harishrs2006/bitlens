@@ -1,4 +1,5 @@
 import { ProviderError } from "@/lib/errors";
+import { z } from "zod";
 import type { BlockchainProvider } from "../types";
 import { MempoolTxSchema } from "./schema";
 import { normalizeMempoolTx } from "./normalize";
@@ -44,4 +45,18 @@ export class MempoolSpaceProvider implements BlockchainProvider {
     if (!Number.isSafeInteger(n) || n < 0) throw new ProviderError("BAD_RESPONSE", "Invalid tip height.");
     return n;
   }
+
+  async getRecommendedFees() {
+    const res = await this.get("/v1/fees/recommended");
+    const p = FeesSchema.safeParse(await res.json().catch(() => null));
+    if (!p.success) throw new ProviderError("BAD_RESPONSE", "Provider returned unexpected fee data.");
+    return { fastest: p.data.fastestFee, halfHour: p.data.halfHourFee, hour: p.data.hourFee, economy: p.data.economyFee };
+  }
 }
+
+const FeesSchema = z.object({
+  fastestFee: z.number(),
+  halfHourFee: z.number(),
+  hourFee: z.number(),
+  economyFee: z.number(),
+});

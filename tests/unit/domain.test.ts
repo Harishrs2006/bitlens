@@ -70,6 +70,7 @@ describe("real transactions (deterministic fixtures)", () => {
     expect(t.totalIn).toBeNull();
     expect(t.fee).toBeNull();
     expect(tx.inputs[0]?.prevout).toBeNull();
+    expect(analyze(tx, 200).feeRate).toBeNull();
   });
 
   it("pizza tx: 131 inputs sum matches reported fee", () => {

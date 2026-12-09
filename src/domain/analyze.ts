@@ -12,7 +12,8 @@ export interface Analysis {
 
 export function analyze(tx: Tx, tipHeight: number | null): Analysis {
   const totals = computeTotals(tx);
-  const fee = totals.fee ?? tx.reportedFee;
+  // Coinbase transactions have no fee (the provider reports 0, which would be misleading as a rate).
+  const fee = totals.isCoinbase ? null : (totals.fee ?? tx.reportedFee);
   const feeMismatch = totals.fee !== null && tx.reportedFee !== null && totals.fee !== tx.reportedFee;
   let confirmations: number | null = null;
   if (tx.status.state === "unconfirmed") confirmations = 0;

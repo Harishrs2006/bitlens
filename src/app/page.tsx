@@ -1,69 +1,69 @@
-import Image from "next/image";
+import Link from "next/link";
+import { SearchBox } from "@/components/search/SearchBox";
+import { ExampleFlow } from "@/components/landing/ExampleFlow";
+
+const EXAMPLES = [
+  { txid: "f4184fc596403b9d638783cf57adfe4c75c605f6356fbc91338530e9831e9e16", title: "The first Bitcoin payment", note: "Block 170, January 2009. 10 BTC sent, 40 BTC returned as change." },
+  { txid: "a1075db55d416d3ca199f55b6084e2115b9345e16c5cf302fc80e9d5fbf5d48d", title: "The pizza transaction", note: "131 inputs merged into one output. Shows how large transactions are grouped." },
+  { txid: "b1fea52486ce0c62bb442b530a3f0132b826c74e473d1f2c220bfa78111c5082", title: "A coinbase transaction", note: "How new bitcoin is created as a block reward. It has no real inputs." },
+];
+
+const FEATURES = [
+  ["Follow the flow", "Every input, output and the miner fee drawn as a diagram, sized by value. Select anything to inspect it."],
+  ["Plain English or raw data", "Switch between a beginner explanation and the full technical view (scripts, witness data, JSON) without losing your place."],
+  ["Honest about what it knows", "If the blockchain cannot tell us something, such as who owns an address or which output is change, BitLens says so."],
+];
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+    <>
+      <section className="relative overflow-hidden border-b border-line">
+        <div className="bg-grid pointer-events-none absolute inset-0" aria-hidden="true" />
+        <div className="relative mx-auto max-w-4xl px-4 pb-14 pt-16 text-center sm:px-6 sm:pt-24">
+          <p className="mb-4 font-mono text-xs uppercase tracking-[0.2em] text-accent">Bitcoin transaction explorer</p>
+          <h1 className="text-balance text-4xl font-semibold tracking-tight sm:text-6xl">See inside every Bitcoin transaction.</h1>
+          <p className="mx-auto mt-5 max-w-2xl text-pretty text-muted sm:text-lg">
+            Paste a transaction ID. BitLens fetches the real transaction from the Bitcoin network and shows where the coins came from, where they went, and what the miner was paid.
           </p>
+          <div className="mx-auto mt-8 max-w-2xl text-left"><SearchBox /></div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+      </section>
+
+      <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6" aria-labelledby="demo-h">
+        <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+          <h2 id="demo-h" className="text-lg font-medium tracking-tight">What you will see</h2>
+          <p className="text-xs text-faint">Example: a real transaction from Bitcoin&apos;s history (block 170), not live data.</p>
         </div>
-      </main>
-    </div>
+        <ExampleFlow />
+      </section>
+
+      <section className="mx-auto max-w-7xl px-4 pb-12 sm:px-6">
+        <dl className="grid gap-px overflow-hidden rounded-lg border border-line bg-line md:grid-cols-3">
+          {FEATURES.map(([t, d]) => (
+            <div key={t} className="bg-surface p-5">
+              <dt className="font-medium">{t}</dt>
+              <dd className="mt-1.5 text-sm leading-6 text-muted">{d}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <section className="mx-auto max-w-7xl px-4 pb-20 sm:px-6" aria-labelledby="ex-h">
+        <h2 id="ex-h" className="mb-1 text-lg font-medium tracking-tight">Try an example</h2>
+        <p className="mb-4 text-sm text-muted">Real public transactions. Opening one fetches it live.</p>
+        <ul className="grid gap-3 md:grid-cols-3">
+          {EXAMPLES.map((e) => (
+            <li key={e.txid}>
+              <Link href={`/tx/${e.txid}`} className="block h-full rounded-lg border border-line bg-surface p-4 transition-colors hover:border-line-strong">
+                <span className="mb-2 inline-block rounded border border-line px-1.5 py-0.5 text-[10px] uppercase tracking-wider text-faint">Example</span>
+                <span className="block font-medium">{e.title}</span>
+                <span className="mt-1 block text-sm text-muted">{e.note}</span>
+                <span className="mt-3 block truncate font-mono text-xs text-faint">{e.txid}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </>
   );
 }
