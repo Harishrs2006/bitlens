@@ -24,7 +24,7 @@ export function ConfirmationPanel({ tx, analysis, fetchedAt, conn }: { tx: Tx; a
         <Field label="Confirmations">{analysis.confirmations === null ? "Unknown right now" : analysis.confirmations}</Field>
         {tx.status.state === "confirmed" && <Field label="Block height">{tx.status.blockHeight}</Field>}
         {tx.status.state === "confirmed" && tx.status.blockTime && <Field label="Block time">{formatUtc(tx.status.blockTime)}</Field>}
-        <Field label="Last updated">{new Date(fetchedAt).toLocaleTimeString()}</Field>
+        <Field label="Last updated">{new Date(fetchedAt).toISOString().slice(11, 19)} UTC</Field>
         <Field label="Connection">
           <span className="inline-flex items-center gap-2"><i className={`inline-block h-2 w-2 rounded-full ${c.dot}`} />{c.label}</span>
         </Field>

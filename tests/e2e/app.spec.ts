@@ -85,3 +85,15 @@ test("selection and mode are shareable via the URL", async ({ page }) => {
   await page.goto(`/tx/${FIRST}?sel=out:99`);
   await expect(page.getByRole("heading", { name: "Transaction", exact: true })).toBeVisible();
 });
+
+test("no console errors or hydration mismatches on any main page", async ({ page }) => {
+  const problems: string[] = [];
+  page.on("console", (m) => m.type() === "error" && problems.push(m.text()));
+  page.on("pageerror", (e) => problems.push(String(e)));
+  for (const url of ["/", `/tx/${FIRST}`, `/tx/${PIZZA}?mode=advanced`, `/tx/${COINBASE}`, `/tx/${MISSING}`, "/tx/zzz"]) {
+    await page.goto(url);
+    await page.waitForLoadState("networkidle");
+  }
+  // WebSocket to the real mempool.space may be blocked in CI; that is not an app error.
+  expect(problems.filter((p) => !/WebSocket|mempool\.space|net::ERR/.test(p))).toEqual([]);
+});
