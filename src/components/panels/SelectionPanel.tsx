@@ -22,7 +22,7 @@ const amount = (v: bigint) => `${formatSats(v)} sats (${formatBtc(v)} BTC)`;
 
 function Heading({ kind, children }: { kind: "in" | "out" | "fee" | "tx"; children: React.ReactNode }) {
   const color = { in: "text-input", out: "text-accent", fee: "text-fee", tx: "text-text" }[kind];
-  return <h3 className={`mb-3 text-sm font-medium ${color}`}>{children}</h3>;
+  return <h2 className={`mb-3 text-sm font-medium ${color}`}>{children}</h2>;
 }
 
 export function SelectionPanel({ tx, analysis, selectedId, mode }: Props) {

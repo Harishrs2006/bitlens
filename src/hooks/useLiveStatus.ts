@@ -92,8 +92,29 @@ export function useLiveStatus(txid: string, onSignal: () => void, enabled: boole
     };
     window.addEventListener("online", onOnline);
 
+    // Open sockets block the browser back/forward cache, so release it when the page is hidden and restore on return.
+    const onPageHide = () => {
+      clearTimeout(retryTimer);
+      const w = ws;
+      ws = null;
+      if (w) {
+        w.onclose = null;
+        w.close();
+      }
+    };
+    const onPageShow = (e: PageTransitionEvent) => {
+      if (e.persisted && !ws && !closed) {
+        attempt = 0;
+        connect();
+      }
+    };
+    window.addEventListener("pagehide", onPageHide);
+    window.addEventListener("pageshow", onPageShow);
+
     connect();
     return () => {
+      window.removeEventListener("pagehide", onPageHide);
+      window.removeEventListener("pageshow", onPageShow);
       closed = true;
       clearTimeout(retryTimer);
       clearInterval(poll);

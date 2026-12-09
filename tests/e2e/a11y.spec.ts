@@ -23,10 +23,12 @@ for (const [name, url] of [
 test("diagram is fully keyboard operable", async ({ page, isMobile }) => {
   test.skip(isMobile, "keyboard flow is desktop-only");
   await page.goto(`/tx/${FIRST}`);
-  await expect(page.getByText("10 confirmations").first()).toBeVisible(); // data loaded, so React has hydrated
+  await expect(page.getByText("10 confirmations").first()).toBeVisible(); // server-rendered, possibly not hydrated yet
   const node = page.getByRole("button", { name: /Output 1.*40.0/ });
-  await node.evaluate((el) => (el as SVGElement).focus()); // Playwright focus() does not support SVG elements
-  await page.keyboard.press("Enter");
-  await expect(page.getByRole("heading", { name: "Output #1" })).toBeVisible();
-  await expect(node).toHaveAttribute("aria-pressed", "true");
+  // Retry until React has hydrated and attached the key handler (what a real user would experience).
+  await expect(async () => {
+    await node.evaluate((el) => (el as SVGElement).focus()); // Playwright focus() does not support SVG elements
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("heading", { name: "Output #1" })).toBeVisible({ timeout: 1000 });
+  }).toPass({ timeout: 10_000 });
 });

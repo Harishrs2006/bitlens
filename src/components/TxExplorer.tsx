@@ -4,7 +4,8 @@ import { MotionConfig } from "framer-motion";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { formatBtc, formatSats } from "@/domain/sats";
 import { shortHash } from "@/lib/format";
-import { useTx } from "@/hooks/useTx";
+import { useTx, type InitialTx } from "@/hooks/useTx";
+import { TxSkeleton } from "@/components/TxSkeleton";
 import { useLiveStatus } from "@/hooks/useLiveStatus";
 import { FlowDiagram } from "@/components/flow/FlowDiagram";
 import { SelectionPanel, type Mode } from "@/components/panels/SelectionPanel";
@@ -28,8 +29,10 @@ const ERROR_COPY: Record<string, string> = {
   INVALID_TXID: "That is not a valid transaction ID.",
 };
 
-export function TxExplorer({ txid }: { txid: string }) {
-  const { state, retry, refresh } = useTx(txid);
+export type { InitialTx };
+
+export function TxExplorer({ txid, initial }: { txid: string; initial?: InitialTx | null }) {
+  const { state, retry, refresh } = useTx(txid, initial);
   // Selection and mode live in the URL (?sel=out:1&mode=advanced) so any view can be shared or bookmarked.
   const router = useRouter();
   const pathname = usePathname();
@@ -53,13 +56,7 @@ export function TxExplorer({ txid }: { txid: string }) {
   const setMode = (m: Mode) => update({ mode: m });
   const conn = useLiveStatus(txid, refresh, state.status === "ready");
 
-  if (state.status === "loading")
-    return (
-      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6" aria-busy="true" aria-live="polite">
-        <p className="mb-4 text-sm text-muted">Fetching transaction {shortHash(txid)} from the Bitcoin network&hellip;</p>
-        <div className="h-[28rem] animate-pulse rounded-lg border border-line bg-surface" />
-      </div>
-    );
+  if (state.status === "loading") return <TxSkeleton label={`Fetching transaction ${shortHash(txid)} from the Bitcoin network`} />;
 
   if (state.status === "error")
     return (

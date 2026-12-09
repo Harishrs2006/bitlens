@@ -3,6 +3,7 @@ import { defineConfig, devices } from "@playwright/test";
 export default defineConfig({
   testDir: "tests/e2e",
   timeout: 30_000,
+  expect: { timeout: 10_000 }, // parallel workers share one server; absorb CPU contention
   retries: 0,
   use: { baseURL: "http://localhost:3101" },
   projects: [

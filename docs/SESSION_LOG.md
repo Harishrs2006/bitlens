@@ -14,3 +14,4 @@ Full app built and verified locally: landing page, search, tx analysis page with
 - 2026-12-09: Vercel project created after 2FA by user; pushing to trigger first deployment.
 - 2026-12-09: shareable deep links (?sel=out:1&mode=advanced), 18 e2e pass. Vercel deploy Ready but behind Vercel Authentication; turning it off was blocked by auto-mode, awaiting user decision.
 - 2026-12-09: user approved; Vercel Authentication turned off for bitlens only. Live verification passed.
+- 2026-12-09: a11y (axe) clean, WS reconnection tests, CI, SSR streaming of tx page, bfcache fix, stress test.

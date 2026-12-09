@@ -10,8 +10,21 @@ export type TxState =
 type Mode = "initial" | "retry" | "refresh";
 
 /** Mount this with key={txid} so state resets cleanly when the TXID changes. */
-export function useTx(txid: string) {
-  const [state, setState] = useState<TxState>({ status: "loading" });
+/** `initial` is a result already fetched on the server, so nothing is re-requested on mount. */
+export type InitialTx = { ok: true; json: string } | { ok: false; code: string; message: string };
+
+function fromInitial(i: InitialTx | null | undefined): TxState {
+  if (!i) return { status: "loading" };
+  if (!i.ok) return { status: "error", code: i.code, message: i.message };
+  try {
+    return { status: "ready", data: reviveTxResponse(JSON.parse(i.json)) };
+  } catch {
+    return { status: "error", code: "BAD_RESPONSE", message: "Unexpected data." };
+  }
+}
+
+export function useTx(txid: string, initial?: InitialTx | null) {
+  const [state, setState] = useState<TxState>(() => fromInitial(initial));
   const inflight = useRef<AbortController | null>(null);
 
   const load = useCallback(
@@ -44,12 +57,12 @@ export function useTx(txid: string) {
   useEffect(() => {
     // Subscribing to an external system (network): state is only set after the request resolves.
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    void load("initial");
+    if (!initial) void load("initial");
     return () => {
       inflight.current?.abort();
       inflight.current = null;
     };
-  }, [load]);
+  }, [load, initial]);
 
   return { state, retry: () => load("retry"), refresh: () => load("refresh") };
 }

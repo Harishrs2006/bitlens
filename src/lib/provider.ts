@@ -7,7 +7,7 @@ export const provider = new MempoolSpaceProvider();
 const RATE_LIMIT_PER_MINUTE = Number(process.env.RATE_LIMIT_PER_MINUTE) || 40;
 const limiter = createRateLimiter(RATE_LIMIT_PER_MINUTE, 60_000);
 
-export function allowRequest(req: Request): boolean {
-  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
+export function allowRequest(headers: Headers): boolean {
+  const ip = headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
   return limiter(ip);
 }

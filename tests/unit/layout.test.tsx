@@ -94,3 +94,26 @@ describe("fitSizes (water-filling)", () => {
   });
   it("unknown (zero) values get the minimum", () => expect(fitSizes([0, 5], 100, 20)[0]).toBe(20));
 });
+
+describe("very large transactions stay bounded and fast", () => {
+  it("2,000 outputs and 1,500 inputs produce a bounded diagram quickly", () => {
+    const tx = structuredClone(PIZZA);
+    const out0 = tx.outputs[0]!;
+    tx.outputs = Array.from({ length: 2000 }, (_, i) => ({ ...out0, index: i, value: BigInt(1000 + i) }));
+    const in0 = tx.inputs[0]!;
+    tx.inputs = Array.from({ length: 1500 }, (_, i) => ({ ...in0, index: i }));
+    const t0 = performance.now();
+    const a = analyze(tx, null);
+    const { inputs, outputs } = buildFlowItems(tx, a);
+    const l = layoutFlow(inputs, outputs, "horizontal", 1000);
+    const ms = performance.now() - t0;
+    expect(inputs).toHaveLength(MAX_VISIBLE_PER_SIDE + 1);
+    expect(outputs.length).toBeLessThanOrEqual(MAX_VISIBLE_PER_SIDE + 2); // + group + fee
+    expect(l.ribbons.length).toBe(inputs.length + outputs.length);
+    expect(ms).toBeLessThan(500);
+    // the grouped node carries the exact remaining total
+    const grouped = outputs.find((o) => o.id === "group:out")!;
+    const expected = tx.outputs.slice(MAX_VISIBLE_PER_SIDE).reduce((s, o) => s + o.value, 0n);
+    expect(grouped.value).toBe(expected);
+  });
+});
