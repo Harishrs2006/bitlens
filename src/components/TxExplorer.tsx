@@ -1,7 +1,7 @@
 "use client";
 import dynamic from "next/dynamic";
 import { MotionConfig } from "framer-motion";
-import { useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { formatBtc, formatSats } from "@/domain/sats";
 import { shortHash } from "@/lib/format";
 import { useTx } from "@/hooks/useTx";
@@ -30,8 +30,27 @@ const ERROR_COPY: Record<string, string> = {
 
 export function TxExplorer({ txid }: { txid: string }) {
   const { state, retry, refresh } = useTx(txid);
-  const [mode, setMode] = useState<Mode>("beginner");
-  const [selected, setSelected] = useState("tx");
+  // Selection and mode live in the URL (?sel=out:1&mode=advanced) so any view can be shared or bookmarked.
+  const router = useRouter();
+  const pathname = usePathname();
+  const params = useSearchParams();
+  const mode: Mode = params.get("mode") === "advanced" ? "advanced" : "beginner";
+  const rawSel = params.get("sel") ?? "tx";
+  const update = (next: { sel?: string; mode?: Mode }) => {
+    const p = new URLSearchParams(params.toString());
+    if (next.sel !== undefined) {
+      if (next.sel === "tx") p.delete("sel");
+      else p.set("sel", next.sel);
+    }
+    if (next.mode !== undefined) {
+      if (next.mode === "beginner") p.delete("mode");
+      else p.set("mode", next.mode);
+    }
+    const q = p.toString();
+    router.replace(q ? `${pathname}?${q}` : pathname, { scroll: false });
+  };
+  const setSelected = (id: string) => update({ sel: id });
+  const setMode = (m: Mode) => update({ mode: m });
   const conn = useLiveStatus(txid, refresh, state.status === "ready");
 
   if (state.status === "loading")
@@ -55,6 +74,8 @@ export function TxExplorer({ txid }: { txid: string }) {
     );
 
   const { tx, analysis, fetchedAt } = state.data;
+  const validIds = new Set(["tx", "fee", "group:in", "group:out", ...tx.inputs.map((i) => `in:${i.index}`), ...tx.outputs.map((o) => `out:${o.index}`)]);
+  const selected = validIds.has(rawSel) ? rawSel : "tx";
   const t = analysis.totals;
   const ex = explainTx(tx, analysis);
   const confirmed = tx.status.state === "confirmed";

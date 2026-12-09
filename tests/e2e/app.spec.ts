@@ -74,3 +74,14 @@ test("security headers are set", async ({ request }) => {
   expect(r.headers()["content-security-policy"]).toContain("frame-ancestors 'none'");
   expect(r.headers()["x-content-type-options"]).toBe("nosniff");
 });
+
+test("selection and mode are shareable via the URL", async ({ page }) => {
+  await page.goto(`/tx/${FIRST}?sel=out:1&mode=advanced`);
+  await expect(page.getByRole("heading", { name: "Output #1" })).toBeVisible();
+  await expect(page.getByRole("tab", { name: "advanced" })).toHaveAttribute("aria-selected", "true");
+  await page.getByRole("button", { name: /Output 0, 10.00000000 bitcoin/ }).click();
+  await expect(page).toHaveURL(/sel=out(:|%3A)0/);
+  // A bogus selection falls back safely instead of breaking the page.
+  await page.goto(`/tx/${FIRST}?sel=out:99`);
+  await expect(page.getByRole("heading", { name: "Transaction", exact: true })).toBeVisible();
+});

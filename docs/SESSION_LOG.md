@@ -6,9 +6,10 @@ Full app built and verified locally: landing page, search, tx analysis page with
 ## NEXT STEPS
 1. Vercel project "bitlens" created (Sthiva Hobby scope, linked to GitHub main). Verify first deployment + live URL against real mempool.space.
 2. Manual polish pass in a real browser (touch interactions, dark-mode contrast audit).
-3. Optional: Bitcoin Core RPC adapter, shareable deep links to selected nodes.
+3. Optional: Bitcoin Core RPC adapter. (Deep links via ?sel=&mode= done.)
 
 ## LOG
 - 2026-12-09 (IST): scaffold + domain + provider + API (milestone 1), pushed.
 - 2026-12-09: change detection, explanations, rate limiter, UI, diagram, panels, live status, CSP. Found and fixed: Tailwind loader dropped from next.config, coinbase showing 0.00 sat/vB, mobile grid blowout, layout overflow (water-filling sizes).
 - 2026-12-09: Vercel project created after 2FA by user; pushing to trigger first deployment.
+- 2026-12-09: shareable deep links (?sel=out:1&mode=advanced), 18 e2e pass. Vercel deploy Ready but behind Vercel Authentication; turning it off was blocked by auto-mode, awaiting user decision.
