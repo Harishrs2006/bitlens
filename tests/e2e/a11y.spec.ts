@@ -23,6 +23,7 @@ for (const [name, url] of [
 test("diagram is fully keyboard operable", async ({ page, isMobile }) => {
   test.skip(isMobile, "keyboard flow is desktop-only");
   await page.goto(`/tx/${FIRST}`);
+  await expect(page.getByText("10 confirmations").first()).toBeVisible(); // data loaded, so React has hydrated
   const node = page.getByRole("button", { name: /Output 1.*40.0/ });
   await node.evaluate((el) => (el as SVGElement).focus()); // Playwright focus() does not support SVG elements
   await page.keyboard.press("Enter");
